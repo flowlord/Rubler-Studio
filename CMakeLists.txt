@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.22)
+project(RublerStudio VERSION 2.0.0 LANGUAGES C CXX)
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+endif()
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(engine_tests tests/engine_tests.cpp)
+    target_include_directories(engine_tests PRIVATE Source)
+    add_test(NAME engine COMMAND engine_tests)
+endif()
