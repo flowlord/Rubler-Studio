@@ -9,11 +9,11 @@ Application Windows x64 et effet VST3 pour transformer une voix monophonique en 
 3. Le script utilise Ninja, CMake 3.24 ou plus récent et un dossier x64 distinct. Internet est nécessaire pour récupérer JUCE à la première compilation. Les tests doivent passer avant la copie. Si tu as téléchargé le paquet déjà compilé dans [GitHub Actions](https://github.com/flowlord/Rubler-Studio/actions/workflows/windows.yml), le même BAT installe directement les fichiers testés.
 4. Rubler démarre. Branche un casque, sélectionne le micro et les sorties dans **Devices**. Clique sur **Test note**, puis chante un son continu. Le bouton teste le synthétiseur indépendamment du micro.
 
-L'application est dans %LOCALAPPDATA%\Programs\Rubler Studio 2 avec un raccourci dans Démarrer. Le plugin est dans %LOCALAPPDATA%\Programs\Common\VST3. Le cache de compilation est dans %LOCALAPPDATA%\Solaryn\RublerBuild2. Pour désinstaller, retire uniquement le dossier du programme, le sous-dossier Rubler Studio 2.vst3 et le raccourci. Les profils autonomes sont dans %APPDATA%\Rubler Studio 2.
+L'application est dans %LOCALAPPDATA%\Programs\Rubler Studio 2 avec un raccourci dans Démarrer. Le plugin est dans C:\Program Files\Common Files\VST3. Accepte la demande Windows pour la copie du plugin par Robocopy. Le cache de compilation est dans %LOCALAPPDATA%\Solaryn\RublerBuild2. Pour désinstaller, retire uniquement le dossier du programme, le sous-dossier Rubler Studio 2.vst3 et le raccourci. Les profils autonomes sont dans %APPDATA%\Rubler Studio 2.
 
 ## Premier essai dans FL Studio
 
-Ferme l'application autonome pour libérer le micro. Dans Options > Manage plugins, lance Find installed plugins. Si besoin, ajoute le chemin VST3 utilisateur ci-dessus via le navigateur de dossiers ou copie le dossier Rubler Studio 2.vst3 entier dans C:\Program Files\Common Files\VST3 avec les droits nécessaires, puis relance la détection.
+Ferme l'application autonome pour libérer le micro. Dans Options > Manage plugins, lance Find installed plugins. Cherche Rubler Studio 2 dans les effets.
 
 1. Appuie sur F9. Choisis un insert libre, par exemple Insert 5. Sélectionne ton entrée micro mono en haut à droite du mixeur.
 2. Dans Slot 1, sélectionne **Rubler Studio 2**. Laisse Pitch et Audio actifs. Test note doit produire un son sur cet insert. Maintiens le volume bas. Le retour direct de la voix est coupé dans Rubler.
