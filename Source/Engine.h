@@ -22,6 +22,8 @@ class Engine
     int playing = 0, pending = -1, stable = 0, lost = 0, lastWheel = 8192;
     int suppress = 0, audition = 0, auditionNote = -1, ccTick = 0, ignore = 0;
     float threshold = 0.005f, inputGain = 1;
+    std::array<float, 13> recent {};
+    int filled = 0;
     double rate = 48000;
 
     template<class Send> void release(Send& send)
@@ -35,6 +37,7 @@ class Engine
         if (lastWheel != 8192) send(Event {Type::bend, s.channel, 0, 8192});
         lastWheel = 8192;
         current = -1;
+        filled = 0;
     }
     template<class Send> void start(int n, int velocity, Send& send)
     {
@@ -68,17 +71,35 @@ class Engine
         }
         lost = 0;
         pitch += s.octave * 12;
-        int n = std::clamp(snap(pitch, s.mask()), 0, 127);
+        std::move(recent.begin()+1, recent.end(), recent.begin());
+        recent.back() = pitch;
+        filled = std::min(filled+1, 13);
+        auto ordered = recent;
+        const int length = std::min(filled, 1 + 2 * int(6 * std::sqrt(s.stick)));
+        auto middle = ordered.end() - (length+1)/2;
+        std::nth_element(ordered.end()-length, middle, ordered.end());
+        const auto centre = *middle;
+        int n = std::clamp(snap(centre, s.mask()), 0, 127);
         if (current >= 0)
         {
             const float distance = std::abs(pitch - current);
             if ((s.bend == 2 && distance < s.range - 0.03f)
-                || distance < std::abs(pitch - n) + 0.12f + s.stick * 0.65f)
+                || std::abs(centre - current) < std::abs(centre - n) + std::min(0.30f, 0.1f + s.stick * 0.68f))
                 n = current;
         }
         if (pending != n) { stable = 0; pending = n; }
         if (stable < 100) ++stable;
-        if (n != current && stable >= 2 + int(s.stick * 6))
+        // A new syllable needs a fast attack. Within one syllable, wait
+        // longer before following slides or a temporary subharmonic.
+        int frames = 2 + int(s.stick * 6);
+        if (current >= 0)
+        {
+            const int step = std::abs(n - current);
+            frames += int(s.stick * (step >= 11 ? 67 : step == 1 ? 42 : 26));
+        }
+        // The high-stability end also filters glides at syllable onset.
+        frames += int(std::max(0.f, s.stick - 0.50f) * 55);
+        if (n != current && stable >= frames)
             start(n, std::clamp(int(38 + std::sqrt(frame.rms) * 157), 25, 124), send);
         if (current >= 0 && s.bend != 0)
         {

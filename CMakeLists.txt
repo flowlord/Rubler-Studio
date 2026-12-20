@@ -71,4 +71,15 @@ if(BUILD_TESTING)
     add_dependencies(studio_tests RublerStudio_VST3)
     add_test(NAME studio COMMAND studio_tests
         "${CMAKE_CURRENT_BINARY_DIR}/RublerStudio_artefacts/$<CONFIG>/VST3/Rubler Studio 2.vst3")
+    set(RUBLER_SCALE_RECORDING "" CACHE FILEPATH "Optional 48 kHz mono float32 C scale recording")
+    if(RUBLER_SCALE_RECORDING)
+        add_executable(recording_test tests/recording.cpp)
+        target_include_directories(recording_test PRIVATE $<TARGET_PROPERTY:RublerStudio,INCLUDE_DIRECTORIES>)
+        target_compile_definitions(recording_test PRIVATE $<TARGET_PROPERTY:RublerStudio,COMPILE_DEFINITIONS>)
+        target_link_libraries(recording_test PRIVATE RublerStudio)
+        add_dependencies(recording_test RublerStudio_VST3)
+        add_test(NAME sung_scale COMMAND recording_test
+            "${CMAKE_CURRENT_BINARY_DIR}/RublerStudio_artefacts/$<CONFIG>/VST3/Rubler Studio 2.vst3"
+            "${RUBLER_SCALE_RECORDING}" --c-major)
+    endif()
 endif()
